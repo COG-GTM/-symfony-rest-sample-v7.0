@@ -11,10 +11,13 @@ Requirements
   * PDO-SQLite PHP extension enabled, plus the `intl`, `xml` and `mbstring`
     extensions (on Ubuntu: `php-cli php-sqlite3 php-intl php-xml php-mbstring`);
   * [Composer][5] **2.1** (Composer 2.2 and later stop `composer install` with an
-    `allow-plugins` error for this `composer.lock`; switch with
-    `composer self-update 2.1.14`), plus `git` and `unzip`;
+    `allow-plugins` error for this `composer.lock`; the installation steps below
+    download a separate Composer 2.1 just for this project), plus `git`,
+    `curl` and `unzip`;
   * Node.js 14 and Yarn 1 to build the frontend assets (`node-sass` 4 does not
-    build on newer Node.js);
+    build on newer Node.js). `node-sass` 4.14 only ships prebuilt binaries for
+    x64; on ARM64 (including Apple Silicon) it compiles from source, which also
+    needs Python 2, `make` and a C++ compiler;
   * and the [usual Symfony application requirements][2].
 
 Installation
@@ -27,15 +30,23 @@ instead and install its dependencies:
 ```bash
 $ git clone https://github.com/COG-GTM/-symfony-rest-sample-v7.0.git my_project
 $ cd my_project/
-$ composer install
+$ curl -sSLo ~/composer-2.1.phar https://getcomposer.org/download/2.1.14/composer.phar
+$ php ~/composer-2.1.phar install
 $ yarn install
 $ yarn build
 ```
 
+Use the downloaded Composer 2.1 only for this project: running
+`composer self-update 2.1.14` instead would downgrade your global Composer and
+turn off its plugin approval for every project (and Ubuntu's packaged
+Composer has no `self-update` command).
+
 `yarn install` updates `yarn.lock` locally because the committed lock file is
 out of date (`yarn install --frozen-lockfile` fails). `yarn build` is needed
 because the compiled JavaScript files are not committed: without it, pages
-load without their JavaScript.
+load without their JavaScript. It also rewrites the committed
+`public/build/entrypoints.json` and `public/build/manifest.json` and adds new
+untracked files under `public/build/`, so expect those in `git status`.
 
 The SQLite database with demo data is committed in `data/database.sqlite`, so
 there's nothing else to configure.
