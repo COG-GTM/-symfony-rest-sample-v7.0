@@ -8,16 +8,20 @@ Requirements
 ------------
 
   * PHP 8.0.2 or higher (`composer.json` requires `>=8.0.2`);
-  * PDO-SQLite PHP extension enabled, plus the `intl`, `xml` and `mbstring`
-    extensions (on Ubuntu: `php-cli php-sqlite3 php-intl php-xml php-mbstring`);
+  * PDO-SQLite PHP extension enabled, plus the `intl`, `xml`, `xmlwriter` (needed
+    by the tests) and `mbstring` extensions (on Ubuntu:
+    `php-cli php-sqlite3 php-intl php-xml php-mbstring`; `php-xml` includes
+    `xmlwriter`);
   * [Composer][5] **2.1** (Composer 2.2 and later stop `composer install` with an
     `allow-plugins` error for this `composer.lock`; the installation steps below
     download a separate Composer 2.1 just for this project), plus `git`,
     `curl` and `unzip`;
   * Node.js 14 and Yarn 1 to build the frontend assets (`node-sass` 4 does not
     build on newer Node.js). `node-sass` 4.14 only ships prebuilt binaries for
-    x64; on ARM64 (including Apple Silicon) it compiles from source, which also
-    needs Python 2, `make` and a C++ compiler;
+    x64; on Linux ARM64 it compiles from source, which also needs Python 2,
+    `make` and a C++ compiler. Node.js 14 has no native Apple Silicon build:
+    there, install the x64 Node.js 14 and run it under Rosetta 2, which also
+    uses the prebuilt x64 `node-sass` binary;
   * and the [usual Symfony application requirements][2].
 
 Installation
