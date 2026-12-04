@@ -12,13 +12,13 @@ Requirements
     by the tests) and `mbstring` extensions (on Ubuntu:
     `php-cli php-sqlite3 php-intl php-xml php-mbstring`; `php-xml` includes
     `xmlwriter`);
-  * [Composer][5] **2.1** (Composer 2.2 and later stop `composer install` with an
-    `allow-plugins` error for this `composer.lock`; the installation steps below
-    download a separate Composer 2.1 just for this project), plus `git`,
-    `curl` and `unzip`;
+  * [Composer][5] **2.2 LTS** (newer Composer, 2.11 tested, stops
+    `composer install` with an `allow-plugins` error for this `composer.lock`,
+    while 2.2 only warns; the installation steps below download a separate
+    Composer 2.2 just for this project), plus `git`, `curl` and `unzip`;
   * Node.js 14 and Yarn 1 to build the frontend assets (`node-sass` 4 does not
-    build on newer Node.js). `node-sass` 4.14 only ships prebuilt binaries for
-    x64; on Linux ARM64 it compiles from source, which also needs Python 2,
+    build on newer Node.js). `node-sass` 4.14 ships no prebuilt binaries for
+    ARM64; on Linux ARM64 it compiles from source, which also needs Python 2,
     `make` and a C++ compiler. Node.js 14 has no native Apple Silicon build:
     there, install the x64 Node.js 14 and run it under Rosetta 2, which also
     uses the prebuilt x64 `node-sass` binary;
@@ -34,16 +34,15 @@ instead and install its dependencies:
 ```bash
 $ git clone https://github.com/COG-GTM/-symfony-rest-sample-v7.0.git my_project
 $ cd my_project/
-$ curl -sSLo ~/composer-2.1.phar https://getcomposer.org/download/2.1.14/composer.phar
-$ php ~/composer-2.1.phar install
+$ curl -sSLo ~/composer-2.2.phar https://getcomposer.org/download/2.2.24/composer.phar
+$ php ~/composer-2.2.phar install
 $ yarn install
 $ yarn build
 ```
 
-Use the downloaded Composer 2.1 only for this project: running
-`composer self-update 2.1.14` instead would downgrade your global Composer and
-turn off its plugin approval for every project (and Ubuntu's packaged
-Composer has no `self-update` command).
+Use the downloaded Composer 2.2 only for this project: downgrading your global
+Composer with `composer self-update` instead would affect every project (and
+Ubuntu's packaged Composer has no `self-update` command).
 
 `yarn install` updates `yarn.lock` locally because the committed lock file is
 out of date (`yarn install --frozen-lockfile` fails). `yarn build` is needed
@@ -77,15 +76,15 @@ Tests
 -----
 
 Execute this command from the `my_project/` directory to run tests (the first
-run downloads PHPUnit 9.5 with Composer, so point it at the Composer 2.1
+run downloads PHPUnit 9.5 with Composer, so point it at the Composer 2.2
 downloaded above):
 
 ```bash
-$ COMPOSER_BINARY=~/composer-2.1.phar ./bin/phpunit
+$ COMPOSER_BINARY=~/composer-2.2.phar ./bin/phpunit
 ```
 
 [1]: https://symfony.com/doc/current/best_practices.html
-[2]: https://symfony.com/doc/current/reference/requirements.html
+[2]: https://symfony.com/doc/6.0/setup.html#technical-requirements
 [3]: https://symfony.com/doc/current/cookbook/configuration/web_server_configuration.html
 [4]: https://symfony.com/download
 [5]: https://getcomposer.org/download/
