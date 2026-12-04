@@ -73,10 +73,11 @@ Tests
 -----
 
 Execute this command from the `my_project/` directory to run tests (the first
-run downloads PHPUnit 9.5):
+run downloads PHPUnit 9.5 with Composer, so point it at the Composer 2.1
+downloaded above):
 
 ```bash
-$ ./bin/phpunit
+$ COMPOSER_BINARY=~/composer-2.1.phar ./bin/phpunit
 ```
 
 [1]: https://symfony.com/doc/current/best_practices.html
