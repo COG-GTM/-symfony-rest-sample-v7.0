@@ -32,7 +32,7 @@ class YarnLockWsVersionTest extends TestCase
         $lockFile = \dirname(__DIR__, 2).'/yarn.lock';
         $this->assertFileExists($lockFile);
 
-        preg_match_all('/^"?ws@[^\n]*:\n\s+version "([^"]+)"/m', (string) file_get_contents($lockFile), $matches);
+        preg_match_all('/^"?ws@[^\r\n]*:\r?\n\s+version "([^"]+)"/m', (string) file_get_contents($lockFile), $matches);
         $this->assertNotEmpty($matches[1], 'No "ws" entry found in yarn.lock.');
 
         foreach ($matches[1] as $version) {
