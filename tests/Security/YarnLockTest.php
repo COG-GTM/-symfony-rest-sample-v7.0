@@ -39,9 +39,17 @@ class YarnLockTest extends TestCase
         $lockFile = \dirname(__DIR__, 2).'/yarn.lock';
         $this->assertFileExists($lockFile);
 
-        $pattern = \sprintf('/^"?%s@[^\n]*:\n(?:  [^\n]*\n)*?  version "([^"]+)"/m', preg_quote($package, '/'));
-        preg_match_all($pattern, str_replace("\r\n", "\n", file_get_contents($lockFile)), $matches);
+        $contents = str_replace("\r\n", "\n", file_get_contents($lockFile));
+        preg_match_all('/^("?[^\s#][^\n]*):\n(?:  [^\n]*\n)*?  version "([^"]+)"/m', $contents, $entries, \PREG_SET_ORDER);
+        $this->assertNotEmpty($entries, 'No package entries could be parsed from yarn.lock.');
 
-        return $matches[1];
+        $versions = [];
+        foreach ($entries as [, $header, $version]) {
+            if (preg_match(\sprintf('/^"?%s@/', preg_quote($package, '/')), $header)) {
+                $versions[] = $version;
+            }
+        }
+
+        return $versions;
     }
 }
