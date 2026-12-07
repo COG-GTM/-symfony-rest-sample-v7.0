@@ -26,7 +26,7 @@ class YarnLockTest extends TestCase
         foreach ($this->getLockedVersions('tar') as $version) {
             $this->assertTrue(
                 version_compare($version, '8.0.0', '>='),
-                sprintf('yarn.lock pins tar %s, which is vulnerable to CVE-2026-140238 (fixed in 8.0.0).', $version)
+                \sprintf('yarn.lock pins tar %s, which is vulnerable to CVE-2026-140238 (fixed in 8.0.0).', $version)
             );
         }
     }
@@ -39,7 +39,7 @@ class YarnLockTest extends TestCase
         $lockFile = \dirname(__DIR__, 2).'/yarn.lock';
         $this->assertFileExists($lockFile);
 
-        $pattern = sprintf('/^"?%s@[^\n]*:\n(?:  [^\n]*\n)*?  version "([^"]+)"/m', preg_quote($package, '/'));
+        $pattern = \sprintf('/^"?%s@[^\n]*:\n(?:  [^\n]*\n)*?  version "([^"]+)"/m', preg_quote($package, '/'));
         preg_match_all($pattern, file_get_contents($lockFile), $matches);
 
         return $matches[1];
