@@ -40,7 +40,7 @@ class YarnLockTest extends TestCase
         $this->assertFileExists($lockFile);
 
         $pattern = \sprintf('/^"?%s@[^\n]*:\n(?:  [^\n]*\n)*?  version "([^"]+)"/m', preg_quote($package, '/'));
-        preg_match_all($pattern, file_get_contents($lockFile), $matches);
+        preg_match_all($pattern, str_replace("\r\n", "\n", file_get_contents($lockFile)), $matches);
 
         return $matches[1];
     }
