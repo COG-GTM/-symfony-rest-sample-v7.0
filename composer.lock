@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0215dab29ba92fe282f875058296667b",
+    "content-hash": "2de02c7e5adfd600169044f32fabcf85",
     "packages": [
         {
             "name": "composer/package-versions-deprecated",
@@ -8130,12 +8130,12 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=8.2",
+        "php": ">=8.2.35",
         "ext-pdo_sqlite": "*"
     },
     "platform-dev": {},
     "platform-overrides": {
-        "php": "8.2.0"
+        "php": "8.2.35"
     },
     "plugin-api-version": "2.11.0"
 }

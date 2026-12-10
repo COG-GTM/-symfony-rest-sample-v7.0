@@ -68,8 +68,8 @@ class PhpRuntimeVersionTest extends TestCase
         }
 
         $this->assertTrue(
-            version_compare($platformPhp, '8.2.0', '>='),
-            \sprintf('composer.json config.platform.php (%s) must be >= 8.2.0.', $platformPhp)
+            version_compare($platformPhp, '8.2.35', '>='),
+            \sprintf('composer.json config.platform.php (%s) must be >= 8.2.35.', $platformPhp)
         );
 
         $require = \is_array($composer['require'] ?? null) ? $composer['require'] : [];
@@ -79,6 +79,7 @@ class PhpRuntimeVersionTest extends TestCase
         }
 
         $this->assertDoesNotMatchRegularExpression('/\b(7\.\d|8\.[01])\b/', $requirePhp);
+        $this->assertMatchesRegularExpression('/8\.2\.3[5-9]|8\.2\.[4-9]\d|8\.[3-9]/', $requirePhp);
     }
 
     public function testWorkflowsTargetSupportedPhpBranch(): void

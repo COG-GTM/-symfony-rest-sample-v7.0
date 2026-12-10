@@ -12,7 +12,7 @@
         "symfony/polyfill-php80": "*"
     },
     "require": {
-        "php": ">=8.2",
+        "php": ">=8.2.35",
         "ext-pdo_sqlite": "*",
         "composer/package-versions-deprecated": "^1.8",
         "doctrine/dbal": "^3.1",
@@ -65,7 +65,7 @@
             "symfony/runtime": true
         },
         "platform": {
-            "php": "8.2.0"
+            "php": "8.2.35"
         },
         "preferred-install": {
             "*": "dist"
