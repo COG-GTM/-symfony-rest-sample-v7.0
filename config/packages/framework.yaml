@@ -9,11 +9,12 @@ framework:
     # Note that the session will be started ONLY if you read or write from it.
     session: true
 
-    # When using the HTTP Cache, ESI allows to render page fragments separately
-    # and with different cache configurations for each fragment
+    # ESI and the /_fragment route stay disabled: embedded controllers are rendered
+    # inline, and /_fragment runs any controller named in a URL signed with the secret.
+    # Only enable them behind a reverse proxy that resolves ESI, and restrict /_fragment to it.
     # https://symfony.com/doc/current/http_cache/esi.html
-    esi: true
-    fragments: true
+    esi: false
+    fragments: false
 
     property_info:
         with_constructor_extractor: false

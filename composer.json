@@ -95,7 +95,7 @@
     },
     "scripts": {
         "auto-scripts": {
-            "-r \"@rename('.env.local.demo', '.env.local');\"": "php-script",
+            "-r \"preg_match('/^(?:export\\s+)?APP_SECRET=(?![\\x22\\x27]?not-a-secret--read-the-doc\\x21[\\x22\\x27]?\\s*$)(?![\\x22\\x27]{0,2}\\s*$)./m', (string) @file_get_contents('.env.local')) || file_put_contents('.env.local', PHP_EOL.'APP_SECRET='.bin2hex(random_bytes(32)).PHP_EOL, FILE_APPEND) || exit(1);\"": "php-script",
             "cache:clear": "symfony-cmd",
             "assets:install %PUBLIC_DIR%": "symfony-cmd",
             "importmap:install": "symfony-cmd",
