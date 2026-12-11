@@ -95,7 +95,7 @@
     },
     "scripts": {
         "auto-scripts": {
-            "-r \"@rename('.env.local.demo', '.env.local');\"": "php-script",
+            "-r \"file_exists('.env.local') || file_put_contents('.env.local', 'APP_SECRET='.bin2hex(random_bytes(32)).PHP_EOL);\"": "php-script",
             "cache:clear": "symfony-cmd",
             "assets:install %PUBLIC_DIR%": "symfony-cmd",
             "importmap:install": "symfony-cmd",
