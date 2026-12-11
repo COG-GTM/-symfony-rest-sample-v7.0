@@ -48,46 +48,72 @@ final class AppSecretTest extends TestCase
 
     public function testComposerInstallGeneratesAUniqueAppSecret(): void
     {
-        $secrets = [];
+        $first = $this->runEnvLocalAutoScripts(null);
+        $second = $this->runEnvLocalAutoScripts(null);
 
-        foreach ([1, 2] as $run) {
-            $dir = sys_get_temp_dir().'/app_secret_test_'.bin2hex(random_bytes(8));
-            mkdir($dir);
-
-            try {
-                $this->runEnvLocalAutoScripts($dir);
-                $this->assertFileExists($dir.'/.env.local', 'composer install must create .env.local with a generated APP_SECRET.');
-
-                $vars = (new Dotenv())->parse((string) file_get_contents($dir.'/.env.local'));
-                $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $vars['APP_SECRET'] ?? '');
-                $secrets[] = $vars['APP_SECRET'];
-
-                file_put_contents($dir.'/.env.local', "APP_SECRET=kept\n");
-                $this->runEnvLocalAutoScripts($dir);
-                $this->assertSame("APP_SECRET=kept\n", file_get_contents($dir.'/.env.local'), 'An existing .env.local must not be overwritten.');
-            } finally {
-                @unlink($dir.'/.env.local');
-                rmdir($dir);
-            }
-        }
-
-        $this->assertNotSame($secrets[0], $secrets[1]);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $first['APP_SECRET'] ?? '');
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $second['APP_SECRET'] ?? '');
+        $this->assertNotSame($first['APP_SECRET'], $second['APP_SECRET']);
     }
 
-    private function runEnvLocalAutoScripts(string $cwd): void
+    public function testComposerInstallAddsAppSecretToExistingEnvLocal(): void
+    {
+        $vars = $this->runEnvLocalAutoScripts('DATABASE_URL=sqlite:///local.db');
+
+        $this->assertSame('sqlite:///local.db', $vars['DATABASE_URL'] ?? null);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $vars['APP_SECRET'] ?? '');
+    }
+
+    public function testComposerInstallKeepsACustomAppSecret(): void
+    {
+        $vars = $this->runEnvLocalAutoScripts("APP_SECRET=kept\n");
+
+        $this->assertSame('kept', $vars['APP_SECRET'] ?? null);
+    }
+
+    public function testComposerInstallReplacesThePublicDemoAppSecret(): void
+    {
+        $vars = $this->runEnvLocalAutoScripts("APP_SECRET=not-a-secret--read-the-doc!\n");
+
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $vars['APP_SECRET'] ?? '');
+    }
+
+    /**
+     * Runs the composer auto-scripts that manage .env.local in an empty directory
+     * and returns the variables of the resulting .env.local.
+     *
+     * @return array<string, string>
+     */
+    private function runEnvLocalAutoScripts(?string $existingEnvLocal): array
     {
         /** @var array{scripts: array{auto-scripts: array<string, string>}} $composer */
         $composer = json_decode((string) file_get_contents(self::PROJECT_DIR.'/composer.json'), true, flags: \JSON_THROW_ON_ERROR);
 
-        foreach ($composer['scripts']['auto-scripts'] as $script => $type) {
-            if ('php-script' !== $type || !str_contains($script, '.env.local')) {
-                continue;
+        $dir = sys_get_temp_dir().'/app_secret_test_'.bin2hex(random_bytes(8));
+        mkdir($dir);
+
+        try {
+            if (null !== $existingEnvLocal) {
+                file_put_contents($dir.'/.env.local', $existingEnvLocal);
             }
 
-            $this->assertSame(1, preg_match('/^-r "(.*)"$/s', $script, $matches));
-            $process = proc_open([\PHP_BINARY, '-r', $matches[1]], [], $pipes, $cwd);
-            $this->assertIsResource($process);
-            $this->assertSame(0, proc_close($process));
+            foreach ($composer['scripts']['auto-scripts'] as $script => $type) {
+                if ('php-script' !== $type || !str_contains($script, '.env.local')) {
+                    continue;
+                }
+
+                $this->assertSame(1, preg_match('/^-r "(.*)"$/s', $script, $matches));
+                $process = proc_open([\PHP_BINARY, '-r', $matches[1]], [], $pipes, $dir);
+                $this->assertIsResource($process);
+                $this->assertSame(0, proc_close($process));
+            }
+
+            $this->assertFileExists($dir.'/.env.local', 'composer install must create .env.local with a generated APP_SECRET.');
+
+            return (new Dotenv())->parse((string) file_get_contents($dir.'/.env.local'));
+        } finally {
+            @unlink($dir.'/.env.local');
+            rmdir($dir);
         }
     }
 }
