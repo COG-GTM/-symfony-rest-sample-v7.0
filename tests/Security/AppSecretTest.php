@@ -64,18 +64,35 @@ final class AppSecretTest extends TestCase
         $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $vars['APP_SECRET'] ?? '');
     }
 
-    public function testComposerInstallKeepsACustomAppSecret(): void
+    #[DataProvider('getEnvLocalWithCustomAppSecret')]
+    public function testComposerInstallKeepsACustomAppSecret(string $envLocal): void
     {
-        $vars = $this->runEnvLocalAutoScripts("APP_SECRET=kept\n");
+        $vars = $this->runEnvLocalAutoScripts($envLocal);
 
         $this->assertSame('kept', $vars['APP_SECRET'] ?? null);
     }
 
-    public function testComposerInstallReplacesThePublicDemoAppSecret(): void
+    public static function getEnvLocalWithCustomAppSecret(): \Generator
     {
-        $vars = $this->runEnvLocalAutoScripts("APP_SECRET=not-a-secret--read-the-doc!\n");
+        yield ["APP_SECRET=kept\n"];
+        yield ["export APP_SECRET=kept\n"];
+        yield ["APP_SECRET='kept'\r\n"];
+    }
+
+    #[DataProvider('getEnvLocalWithoutUsableAppSecret')]
+    public function testComposerInstallReplacesAMissingOrPublicAppSecret(string $envLocal): void
+    {
+        $vars = $this->runEnvLocalAutoScripts($envLocal);
 
         $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $vars['APP_SECRET'] ?? '');
+    }
+
+    public static function getEnvLocalWithoutUsableAppSecret(): \Generator
+    {
+        yield ["APP_SECRET=not-a-secret--read-the-doc!\n"];
+        yield ["APP_SECRET='not-a-secret--read-the-doc!'\n"];
+        yield ["APP_SECRET=\"\"\n"];
+        yield ["APP_SECRET=\r\n"];
     }
 
     /**
