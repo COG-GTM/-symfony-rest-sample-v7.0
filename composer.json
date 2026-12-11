@@ -95,7 +95,7 @@
     },
     "scripts": {
         "auto-scripts": {
-            "-r \"preg_match('/^APP_SECRET=(?!not-a-secret)./m', (string) @file_get_contents('.env.local')) || file_put_contents('.env.local', PHP_EOL.'APP_SECRET='.bin2hex(random_bytes(32)).PHP_EOL, FILE_APPEND);\"": "php-script",
+            "-r \"preg_match('/^APP_SECRET=(?!not-a-secret)./m', (string) @file_get_contents('.env.local')) || file_put_contents('.env.local', PHP_EOL.'APP_SECRET='.bin2hex(random_bytes(32)).PHP_EOL, FILE_APPEND) || exit(1);\"": "php-script",
             "cache:clear": "symfony-cmd",
             "assets:install %PUBLIC_DIR%": "symfony-cmd",
             "importmap:install": "symfony-cmd",
