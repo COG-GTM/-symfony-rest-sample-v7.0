@@ -65,11 +65,11 @@ final class AppSecretTest extends TestCase
     }
 
     #[DataProvider('getEnvLocalWithCustomAppSecret')]
-    public function testComposerInstallKeepsACustomAppSecret(string $envLocal): void
+    public function testComposerInstallKeepsACustomAppSecret(string $envLocal, string $secret = 'kept'): void
     {
         $vars = $this->runEnvLocalAutoScripts($envLocal);
 
-        $this->assertSame('kept', $vars['APP_SECRET'] ?? null);
+        $this->assertSame($secret, $vars['APP_SECRET'] ?? null);
     }
 
     public static function getEnvLocalWithCustomAppSecret(): \Generator
@@ -77,6 +77,7 @@ final class AppSecretTest extends TestCase
         yield ["APP_SECRET=kept\n"];
         yield ["export APP_SECRET=kept\n"];
         yield ["APP_SECRET='kept'\r\n"];
+        yield ["APP_SECRET='not-a-secret--but-custom'\n", 'not-a-secret--but-custom'];
     }
 
     #[DataProvider('getEnvLocalWithoutUsableAppSecret')]
