@@ -75,6 +75,8 @@ class BlogController extends AbstractController
     #[Route('/posts/{slug}', methods: ['GET'], name: 'blog_post')]
     public function postShow(Post $post): Response
     {
+        $this->denyUnpublishedPost($post);
+
         // Symfony's 'dump()' function is an improved version of PHP's 'var_dump()' but
         // it's not available in the 'prod' environment to prevent leaking sensitive information.
         // It can be used both in PHP files and Twig templates, but it requires to
@@ -96,6 +98,8 @@ class BlogController extends AbstractController
     #[ParamConverter('post', options: ['mapping' => ['postSlug' => 'slug']])]
     public function commentNew(Request $request, Post $post, EventDispatcherInterface $eventDispatcher, EntityManagerInterface $entityManager): Response
     {
+        $this->denyUnpublishedPost($post);
+
         $comment = new Comment();
         $comment->setAuthor($this->getUser());
         $post->addComment($comment);
@@ -165,5 +169,12 @@ class BlogController extends AbstractController
         }
 
         return $this->json($results);
+    }
+
+    private function denyUnpublishedPost(Post $post): void
+    {
+        if ($post->getPublishedAt() > new \DateTime()) {
+            throw $this->createNotFoundException();
+        }
     }
 }
