@@ -23,9 +23,9 @@ $(function() {
 
     // Bootstrap-tagsinput initialization
     // https://bootstrap-tagsinput.github.io/bootstrap-tagsinput/examples/
-    var $input = $('input[data-toggle="tagsinput"]');
+    const $input = $('input[data-toggle="tagsinput"]');
     if ($input.length) {
-        var source = new Bloodhound({
+        const source = new Bloodhound({
             local: $input.data('tags'),
             queryTokenizer: Bloodhound.tokenizers.whitespace,
             datumTokenizer: Bloodhound.tokenizers.whitespace
@@ -45,7 +45,7 @@ $(function() {
 
 // Handling the modal confirmation message.
 $(document).on('submit', 'form[data-confirmation]', function (event) {
-    var $form = $(this),
+    const $form = $(this),
         $confirm = $('#confirmationModal');
 
     if ($confirm.data('result') !== 'yes') {
